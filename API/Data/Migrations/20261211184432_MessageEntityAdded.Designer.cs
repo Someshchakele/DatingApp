@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace API.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261211120032_MessageEntityAdded")]
+    [Migration("20261211184432_MessageEntityAdded")]
     partial class MessageEntityAdded
     {
         /// <inheritdoc />

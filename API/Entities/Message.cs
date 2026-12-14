@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace API.Entities
-{
+namespace API.Entities;
+
     public class Message
     {
 
@@ -22,4 +22,3 @@ namespace API.Entities
         public Member Recipient { get; set; } = null!;
 
     }
-}
