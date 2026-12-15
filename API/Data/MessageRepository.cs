@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using API.DTOs;
 using API.Entities;
+using API.Extensions;
 using API.Helpers;
 using API.Interfaces;
 
@@ -19,7 +20,7 @@ namespace API.Data
 
         public void DeleteMessage(Message message)
         {
-         context.Messages.Remove(message);
+            context.Messages.Remove(message);
         }
 
         public async Task<Message?> GetMessage(string messageId)
@@ -27,9 +28,22 @@ namespace API.Data
             return await context.Messages.FindAsync(messageId);
         }
 
-        public Task<PaginatedResult<MessageDto>> GetMessagesForMember()
+        public async Task<PaginatedResult<MessageDto>> GetMessagesForMember(MessageParams messageParams)
         {
-            throw new NotImplementedException();
+            var query = context.Messages
+                .OrderByDescending(x => x.MessageSent)
+                .AsQueryable();
+
+            query = messageParams.Container switch
+            {
+                "Outbox" => query.Where(x => x.SenderId == messageParams.MemberId),
+                _ => query.Where(x => x.RecipientId == messageParams.MemberId)
+            };
+
+            var messageQuery = query.Select(MessageExtensions.ToDtoProjection());
+
+            return await PaginationHelper.CreateAsync(messageQuery, messageParams.PageNumber,
+                messageParams.PageSize);
         }
 
         public Task<IReadOnlyList<MessageDto>> GetMessageThread(string currentMemberId, string recipientId)
@@ -39,7 +53,7 @@ namespace API.Data
 
         public async Task<bool> SaveAllAsync()
         {
-          return await context.SaveChangesAsync()  > 0;
+            return await context.SaveChangesAsync() > 0;
         }
     }
 
